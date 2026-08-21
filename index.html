@@ -3,830 +3,790 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="theme-color" content="#1B4F8A">
+<meta name="theme-color" content="#0F2D5E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Loan Planner">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <title>Home Loan Planner</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;}
 :root{
-  --bg:#f4f6f9;--surface:#fff;--surface2:#f0f2f5;--border:#e4e8ed;
-  --text:#1a1d23;--muted:#6b7280;--accent:#1B4F8A;--accent-light:#e8f0fb;
-  --green:#0d7f52;--green-light:#e6f6f0;--orange:#c45c1a;--orange-light:#fef3e8;
-  --red:#dc2626;--yellow:#d97706;--radius:14px;
-  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --navy:#0F2D5E;--navy2:#1A3F7A;--navy-light:#E8EDF5;
+  --bg:#F5F6F8;--surface:#FAFAFA;--surface2:#F0F1F4;--border:#E2E5EB;
+  --text:#0D1117;--muted:#6B7280;--soft:#9CA3AF;
+  --green:#0D6E47;--green-bg:#E8F5EE;
+  --amber:#B54708;--amber-bg:#FEF3E2;
+  --red:#B91C1C;--red-bg:#FEE2E2;
+  --radius:16px;--radius-sm:10px;
+  --font:'Inter',system-ui,sans-serif;
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bottom:env(safe-area-inset-bottom,0px);
-  --nav-h:60px;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 4px 12px rgba(0,0,0,0.05);
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.06);
 }
 html,body{height:100%;overflow:hidden;}
-body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;}
 
-/* Loading */
-#loading{position:fixed;inset:0;background:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:16px;}
-.spinner{width:44px;height:44px;border:3px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;}
+/* ── Loading ── */
+#loading{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:20px;}
+.spin{width:40px;height:40px;border:2.5px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
-#loading p{color:rgba(255,255,255,0.85);font-size:14px;}
-#loading small{color:rgba(255,255,255,0.55);font-size:12px;}
+#loading .load-title{color:#fff;font-size:18px;font-weight:700;letter-spacing:-.3px;}
+#loading .load-sub{color:rgba(255,255,255,.45);font-size:12px;font-weight:500;}
 
-/* Header */
+/* ── Header ── */
 header{
-  background:var(--accent);
-  padding:calc(10px + var(--safe-top)) 16px 10px;
+  background:var(--navy);
+  padding:calc(8px + var(--safe-top)) 16px 8px;
   flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,.08);
 }
-.header-left h1{font-size:16px;font-weight:700;color:#fff;}
-.header-left p{font-size:10px;color:rgba(255,255,255,0.65);margin-top:1px;}
-#sync-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.75);background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:20px;}
-#sync-badge .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.5);}
-#sync-badge.saving .dot{background:#fbbf24;animation:pulse 0.8s infinite;}
-#sync-badge.saved .dot{background:#34d399;}
-#sync-badge.error .dot{background:#f87171;}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.hdr-left{display:flex;align-items:center;gap:10px;}
+.hdr-logo{width:32px;height:32px;background:rgba(255,255,255,.12);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.hdr-logo svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.hdr-title{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.3px;}
+.hdr-sub{font-size:10px;color:rgba(255,255,255,.5);font-weight:500;margin-top:1px;}
+#sync-pill{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.7);background:rgba(255,255,255,.1);padding:5px 10px;border-radius:20px;font-weight:500;}
+#sync-pill .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);flex-shrink:0;}
+#sync-pill.saving .dot{background:#FCD34D;animation:pulse .8s infinite;}
+#sync-pill.saved .dot{background:#34D399;}
+#sync-pill.error .dot{background:#F87171;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 
-/* Page scroll area */
-#page-wrap{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+/* ── Page scroll ── */
+#page-wrap{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;}
 
-/* Bottom nav */
+/* ── Bottom Nav ── */
 nav{
-  background:var(--surface);border-top:1px solid var(--border);
-  padding:0 0 var(--safe-bottom);
-  display:flex;flex-shrink:0;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:6px 4px calc(6px + var(--safe-bottom));
+  display:grid;grid-template-columns:repeat(5,1fr);
+  flex-shrink:0;
 }
-.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;border:none;background:none;cursor:pointer;gap:3px;font-family:var(--font);transition:color 0.15s;color:var(--muted);}
-.nav-btn .icon{font-size:20px;line-height:1;}
-.nav-btn .label{font-size:10px;font-weight:600;letter-spacing:0.3px;}
-.nav-btn.active{color:var(--accent);}
+.nb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;border:none;background:none;cursor:pointer;font-family:var(--font);color:var(--soft);transition:color .15s;border-radius:var(--radius-sm);}
+.nb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s;}
+.nb span{font-size:10px;font-weight:600;letter-spacing:.2px;}
+.nb.active{color:var(--navy);}
+.nb.active svg{stroke-width:2.2;}
 
-/* Pages */
-.page{display:none;padding:12px 12px 16px;max-width:480px;margin:0 auto;}
+/* ── Pages ── */
+.page{display:none;padding:14px 14px 20px;max-width:480px;margin:0 auto;}
 .page.active{display:block;}
 
-/* Card */
-.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:16px;margin-bottom:12px;}
-.card-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+/* ── Card ── */
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-sm);padding:18px;margin-bottom:12px;}
+.card-hdr{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.card-icon{width:28px;height:28px;border-radius:8px;background:var(--navy-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.card-icon svg{width:14px;height:14px;stroke:var(--navy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.card-title{font-size:12px;font-weight:700;color:var(--text);letter-spacing:.1px;text-transform:uppercase;}
+.card-sub{font-size:11px;color:var(--muted);margin-top:1px;}
 
-/* Fields */
+/* ── Fields ── */
 .field{margin-bottom:12px;}
 .field:last-child{margin-bottom:0;}
-.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600;}
-.irow{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface);transition:border-color 0.15s,box-shadow 0.15s;}
-.irow:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(27,79,138,0.12);}
-.irow .pfx{padding:0 10px;font-size:13px;color:var(--muted);background:var(--surface2);border-right:1.5px solid var(--border);height:44px;display:flex;align-items:center;font-weight:600;white-space:nowrap;}
-.irow input,.irow select{border:none;outline:none;padding:0 12px;height:44px;font-size:15px;font-weight:500;width:100%;background:transparent;color:var(--text);font-family:var(--font);}
-.irow select{cursor:pointer;}
-.hint{font-size:11px;color:var(--muted);margin-top:4px;}
-.hint.ok{color:var(--green);}
-.hint.warn{color:var(--yellow);}
-.hint.accent{color:var(--accent);}
-
-/* Two-col grid */
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px;}
+.irow{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface);transition:border-color .15s,box-shadow .15s;}
+.irow:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,45,94,.1);}
+.pfx{padding:0 11px;font-size:12px;font-weight:600;color:var(--muted);background:var(--surface2);border-right:1.5px solid var(--border);height:44px;display:flex;align-items:center;white-space:nowrap;}
+.irow input,.irow select{border:none;outline:none;padding:0 12px;height:44px;font-size:15px;font-weight:600;width:100%;background:transparent;color:var(--text);font-family:var(--font);}
+.irow input[readonly]{color:var(--navy);font-size:14px;}
+.hint{font-size:11px;font-weight:500;margin-top:4px;padding-left:2px;}
+.hint.navy{color:var(--navy);}
+.hint.green{color:var(--green);}
+.hint.amber{color:var(--amber);}
+.hint.muted{color:var(--muted);}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 
-/* Stat tiles */
-.stat-tile{background:var(--surface2);border-radius:12px;padding:13px;}
-.stat-tile.green{background:var(--green-light);}
-.stat-tile.blue{background:var(--accent-light);}
-.stat-tile.orange{background:var(--orange-light);}
-.tile-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);margin-bottom:5px;}
-.tile-label.green{color:var(--green);}
-.tile-label.blue{color:var(--accent);}
-.tile-label.orange{color:var(--orange);}
-.tile-val{font-size:20px;font-weight:800;letter-spacing:-0.5px;color:var(--text);}
-.tile-val.green{color:var(--green);}
-.tile-val.blue{color:var(--accent);}
-.tile-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+/* ── Metric tiles ── */
+.tile{border-radius:var(--radius-sm);padding:14px;}
+.tile.navy{background:var(--navy-light);}
+.tile.green{background:var(--green-bg);}
+.tile.amber{background:var(--amber-bg);}
+.tile.gray{background:var(--surface2);}
+.tile-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.tile.navy .tile-lbl{color:var(--navy);}
+.tile.green .tile-lbl{color:var(--green);}
+.tile.amber .tile-lbl{color:var(--amber);}
+.tile.gray .tile-lbl{color:var(--muted);}
+.tile-val{font-size:19px;font-weight:800;letter-spacing:-.5px;}
+.tile.navy .tile-val{color:var(--navy);}
+.tile.green .tile-val{color:var(--green);}
+.tile.amber .tile-val{color:var(--amber);}
+.tile.gray .tile-val{color:var(--text);}
+.tile-sub{font-size:10px;color:var(--muted);font-weight:500;margin-top:3px;}
 
-/* Progress bar */
-.prog-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
-.prog-label{font-size:11px;color:var(--muted);width:82px;font-weight:600;flex-shrink:0;}
-.prog-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
-.prog-fill{height:100%;border-radius:4px;transition:width 0.5s ease;}
-.prog-val{font-size:11px;font-weight:700;min-width:46px;text-align:right;}
+/* ── Progress ring ── */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;}
+.ring-wrap svg{overflow:visible;}
+.ring-label{text-align:center;margin-top:10px;}
+.ring-label .rl-val{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-.5px;}
+.ring-label .rl-sub{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px;}
 
-/* Monthly table */
-.month-table{width:100%;border-collapse:collapse;font-size:12px;}
-.month-table th{background:var(--accent);color:#fff;padding:8px 10px;text-align:right;font-weight:600;font-size:11px;position:sticky;top:0;}
-.month-table th:first-child{text-align:left;border-radius:8px 0 0 0;}
-.month-table th:last-child{border-radius:0 8px 0 0;}
-.month-table td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--border);vertical-align:middle;}
-.month-table td:first-child{text-align:left;font-weight:600;}
-.month-table tr:nth-child(even) td{background:var(--surface2);}
-.month-table tr.paid td{opacity:0.5;}
-.month-table tr.current td{background:var(--accent-light)!important;}
-.month-table tr.current td:first-child{border-left:3px solid var(--accent);}
-.extra-inp{width:80px;border:1.5px solid var(--border);border-radius:6px;padding:4px 6px;font-size:12px;text-align:right;background:var(--surface);color:var(--text);font-family:var(--font);outline:none;}
-.extra-inp:focus{border-color:var(--accent);}
-.table-scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
+/* ── Progress bars ── */
+.pbar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.pbar-lbl{font-size:11px;font-weight:600;color:var(--muted);width:80px;flex-shrink:0;}
+.pbar-track{flex:1;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+.pbar-val{font-size:11px;font-weight:700;min-width:44px;text-align:right;}
 
-/* Prepayment rows */
-.pp-item{background:var(--surface2);border-radius:10px;padding:12px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;}
-.pp-item:last-child{margin-bottom:0;}
-.mini-lbl{font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:600;}
-.pp-item input{border:1.5px solid var(--border);border-radius:8px;padding:7px 8px;font-size:13px;font-weight:600;width:100%;background:var(--surface);color:var(--text);font-family:var(--font);outline:none;}
-.pp-item input:focus{border-color:var(--accent);}
-.del-btn{background:none;border:1.5px solid var(--border);border-radius:8px;width:36px;height:36px;cursor:pointer;color:var(--muted);font-size:20px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
-.del-btn:active{background:#fee2e2;color:var(--red);border-color:#fca5a5;}
-.add-btn{width:100%;padding:13px;border:2px dashed var(--border);border-radius:10px;background:none;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s;font-family:var(--font);margin-top:8px;}
-.add-btn:active{background:var(--accent-light);border-color:var(--accent);}
+/* ── Monthly table ── */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border);}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{background:var(--navy);color:#fff;padding:9px 10px;text-align:right;font-weight:600;font-size:10px;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;}
+.tbl th:first-child{text-align:left;}
+.tbl td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--border);font-size:12px;font-weight:500;}
+.tbl td:first-child{text-align:left;font-weight:600;font-size:11px;}
+.tbl tr:nth-child(even) td{background:#FAFBFC;}
+.tbl tr.is-past td{color:var(--soft);}
+.tbl tr.is-current td{background:var(--navy-light)!important;}
+.tbl tr.is-current td:first-child{border-left:3px solid var(--navy);}
+.tbl tr:last-child td{border-bottom:none;}
+.xinp{width:78px;border:1.5px solid var(--border);border-radius:6px;padding:4px 6px;font-size:12px;font-weight:600;text-align:right;background:var(--surface);color:var(--text);font-family:var(--font);outline:none;}
+.xinp:focus{border-color:var(--navy);}
 
-/* Chart */
-.chart-wrap{position:relative;width:100%;height:220px;}
-.tab-row{display:flex;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px;}
-.tab-btn{flex:1;padding:9px;border:none;background:none;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all 0.15s;font-family:var(--font);}
-.tab-btn.active{background:var(--accent);color:#fff;}
+/* ── Prepayment items ── */
+.pp-item{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;}
+.mlbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.pp-item input{border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;width:100%;background:var(--surface);color:var(--text);font-family:var(--font);outline:none;}
+.pp-item input:focus{border-color:var(--navy);}
+.pp-lbl-row{grid-column:1/-1;display:flex;align-items:center;gap:6px;}
+.pp-lbl-row input{border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:500;width:100%;background:var(--surface);color:var(--muted);font-family:var(--font);outline:none;}
+.pp-lbl-row input:focus{border-color:var(--navy);}
+.del-btn{background:none;border:1.5px solid var(--border);border-radius:8px;width:36px;height:36px;cursor:pointer;color:var(--soft);display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.del-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.del-btn:active{background:var(--red-bg);color:var(--red);border-color:#FECACA;}
+.add-btn{width:100%;padding:13px;border:2px dashed var(--border);border-radius:var(--radius-sm);background:none;color:var(--navy);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;}
+.add-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+.add-btn:active{background:var(--navy-light);border-color:var(--navy);}
 
-/* Milestones */
-.milestone{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:10px;margin-bottom:6px;}
-.m-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
-.m-date{color:var(--muted);min-width:58px;font-size:11px;font-weight:700;}
-.m-desc{flex:1;color:var(--text);font-size:12px;}
-.m-bal{font-weight:800;font-size:12px;}
+/* ── Chart tabs ── */
+.ctab-row{display:flex;gap:6px;margin-bottom:14px;}
+.ctab{flex:1;padding:8px 4px;border:1.5px solid var(--border);border-radius:8px;background:none;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;font-family:var(--font);transition:all .15s;}
+.ctab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.chart-wrap{position:relative;width:100%;height:210px;}
 
-/* Moratorium rows */
-.moro-row{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;}
-.moro-row:last-child{border-bottom:none;}
-.moro-row.header{background:var(--accent);border-radius:8px 8px 0 0;color:#fff;font-weight:700;font-size:11px;}
-.moro-row.header span{color:#fff;}
-.moro-badge{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;}
-.moro-badge.done{background:var(--green-light);color:var(--green);}
-.moro-badge.active{background:var(--accent-light);color:var(--accent);}
+/* ── Milestone ── */
+.ms{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;}
+.ms-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ms-date{color:var(--muted);min-width:62px;font-size:11px;font-weight:700;}
+.ms-desc{flex:1;color:var(--text);font-size:12px;font-weight:500;}
+.ms-bal{font-weight:800;font-size:12px;}
 
-/* Rate scenario */
-.scenario-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:10px;margin-bottom:6px;}
-.scenario-rate{font-size:16px;font-weight:800;color:var(--accent);min-width:48px;}
-.scenario-info{flex:1;}
-.scenario-info .s-emi{font-size:13px;font-weight:700;color:var(--text);}
-.scenario-info .s-int{font-size:11px;color:var(--muted);}
-.scenario-tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;}
-.scenario-tag.current{background:var(--accent-light);color:var(--accent);}
-.scenario-tag.better{background:var(--green-light);color:var(--green);}
-.scenario-tag.worse{background:var(--orange-light);color:var(--orange);}
+/* ── Moratorium rows ── */
+.moro-item{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;}
+.moro-item-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;}
+.moro-note{font-size:11px;font-weight:500;color:var(--amber);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
 
-/* Section divider */
+/* ── Rate scenarios ── */
+.sc-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;}
+.sc-rate{font-size:17px;font-weight:800;min-width:48px;color:var(--text);}
+.sc-info{flex:1;}
+.sc-emi{font-size:13px;font-weight:700;color:var(--text);}
+.sc-int{font-size:11px;font-weight:500;color:var(--muted);margin-top:1px;}
+.sc-tag{font-size:10px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap;}
+.sc-tag.cur{background:var(--navy-light);color:var(--navy);}
+.sc-tag.low{background:var(--green-bg);color:var(--green);}
+.sc-tag.high{background:var(--amber-bg);color:var(--amber);}
+
+/* ── Info box ── */
+.info-box{background:var(--amber-bg);border-radius:var(--radius-sm);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;}
+.info-box svg{width:16px;height:16px;stroke:var(--amber);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-top:1px;}
+.info-box p{font-size:12px;font-weight:500;color:var(--amber);line-height:1.5;}
+.info-box.green{background:var(--green-bg);}
+.info-box.green svg{stroke:var(--green);}
+.info-box.green p{color:var(--green);}
+.info-box.navy{background:var(--navy-light);}
+.info-box.navy svg{stroke:var(--navy);}
+.info-box.navy p{color:var(--navy);}
+
+/* ── Divider ── */
 .divider{height:1px;background:var(--border);margin:16px 0;}
-.section-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.section-hdr{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
 
-/* Install banner */
-#install-banner{display:none;background:var(--accent);padding:10px 16px;align-items:center;gap:10px;}
-#install-banner p{flex:1;font-size:12px;color:#fff;}
-#install-banner .ibtn{background:#fff;color:var(--accent);border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;}
-#install-banner .idismiss{background:transparent;border:none;color:rgba(255,255,255,0.7);font-size:20px;cursor:pointer;padding:0 4px;}
+/* ── Empty ── */
+.empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:13px;font-weight:500;}
 
-.empty{text-align:center;padding:24px 16px;color:var(--muted);font-size:13px;}
+/* ── Install banner ── */
+#install-banner{display:none;background:var(--navy);padding:10px 16px;align-items:center;gap:10px;flex-shrink:0;}
+#install-banner p{flex:1;font-size:12px;color:#fff;font-weight:500;}
+#install-banner .ibtn{background:#fff;color:var(--navy);border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;}
+#install-banner .idism{background:transparent;border:none;color:rgba(255,255,255,.6);font-size:22px;cursor:pointer;padding:0;}
 </style>
 </head>
 <body>
 
 <div id="loading">
-  <div class="spinner"></div>
-  <p>Loading your loan data...</p>
-  <small>Connecting to Firebase</small>
+  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.9"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  <div class="load-title">Loan Planner</div>
+  <div class="load-sub">Loading your data…</div>
+  <div class="spin" style="margin-top:8px;"></div>
 </div>
 
 <header>
-  <div class="header-left">
-    <h1>🏠 Home Loan Planner</h1>
-    <p>SBI · ₹34.5L · 7.25% · 20yr</p>
+  <div class="hdr-left">
+    <div class="hdr-logo">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <div>
+      <div class="hdr-title">Home Loan Planner</div>
+      <div class="hdr-sub">SBI · ₹34.5L · 7.25% · 20yr</div>
+    </div>
   </div>
-  <div id="sync-badge"><span class="dot"></span><span id="sync-text">Syncing</span></div>
+  <div id="sync-pill"><span class="dot"></span><span id="sync-text">Syncing</span></div>
 </header>
 
 <div id="page-wrap">
 
-  <!-- ══ PROFILE PAGE ══ -->
-  <div class="page active" id="pg-profile">
+<!-- ══════════════════ PROFILE ══════════════════ -->
+<div class="page active" id="pg-profile">
 
-    <div class="card">
-      <div class="card-title">📋 Loan details</div>
-      <div class="grid2">
-        <div class="field">
-          <label>Principal (₹)</label>
-          <div class="irow"><span class="pfx">₹</span><input type="number" id="p-principal" inputmode="numeric" value="3450000"></div>
-        </div>
-        <div class="field">
-          <label>Tenure (years)</label>
-          <div class="irow"><span class="pfx">yr</span><input type="number" id="p-tenure" inputmode="numeric" value="20" min="1" max="30"></div>
-        </div>
-      </div>
-      <div class="field">
-        <label>Current interest rate (%)</label>
-        <div class="irow"><span class="pfx">%</span><input type="number" id="p-rate" inputmode="decimal" value="7.25" step="0.05"></div>
-        <div class="hint accent" id="rate-hint">Rate is floating (RLLR-linked). Update here whenever SBI notifies you of a change.</div>
-      </div>
-      <div class="field">
-        <label>Contractual EMI</label>
-        <div class="irow" style="pointer-events:none;opacity:0.7"><span class="pfx">₹</span><input type="text" id="p-emi" readonly></div>
-        <div class="hint" id="p-emi-hint"></div>
-      </div>
-      <div class="field">
-        <label>EMI start date</label>
-        <div class="irow"><span class="pfx">📅</span><input type="month" id="p-start" value="2026-12"></div>
-      </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div><div class="card-title">Loan Details</div><div class="card-sub">Core loan parameters</div></div>
     </div>
-
-    <div class="card">
-      <div class="card-title">⏸ Moratorium period</div>
-      <div class="grid2">
-        <div class="field">
-          <label>No. of months</label>
-          <div class="irow"><span class="pfx">mo</span><input type="number" id="m-months" inputmode="numeric" value="3" min="0" max="36"></div>
-        </div>
-        <div class="field">
-          <label>Start month</label>
-          <div class="irow"><span class="pfx">📅</span><input type="month" id="m-start" value="2026-08"></div>
-        </div>
-      </div>
-      <div id="moro-tranches-wrap">
-        <div class="divider"></div>
-        <div class="section-title">Disbursement tranches</div>
-        <div id="moro-tranches"></div>
-        <button class="add-btn" onclick="addTranche()">+ Add tranche</button>
-      </div>
-      <div id="moro-summary" style="margin-top:12px;"></div>
+    <div class="grid2">
+      <div class="field"><label>Principal (₹)</label><div class="irow"><span class="pfx">₹</span><input type="number" id="p-principal" inputmode="numeric" value="3450000"></div></div>
+      <div class="field"><label>Tenure (years)</label><div class="irow"><span class="pfx">yr</span><input type="number" id="p-tenure" inputmode="numeric" value="20" min="1" max="30"></div></div>
     </div>
-
-    <div class="card">
-      <div class="card-title">📊 Loan snapshot</div>
-      <div class="grid2" id="profile-stats"></div>
+    <div class="field">
+      <label>Current interest rate</label>
+      <div class="irow"><span class="pfx">%</span><input type="number" id="p-rate" inputmode="decimal" value="7.25" step="0.05"></div>
+      <div class="hint navy" style="margin-top:5px;">Floating rate — update whenever SBI sends a revision notice</div>
     </div>
-
-  </div>
-
-  <!-- ══ MONTHLY PAGE ══ -->
-  <div class="page" id="pg-monthly">
-    <div class="card" style="padding:12px;">
-      <div class="card-title">📅 Monthly EMI tracker
-        <span style="margin-left:auto;font-size:10px;font-weight:500;color:var(--muted);">Edit "Extra paid" to adjust</span>
-      </div>
-      <div class="table-scroll">
-        <table class="month-table" id="monthly-table">
-          <thead>
-            <tr>
-              <th style="text-align:left;">Month</th>
-              <th>Opening bal</th>
-              <th>Interest</th>
-              <th>Principal</th>
-              <th>Extra paid</th>
-              <th>Closing bal</th>
-            </tr>
-          </thead>
-          <tbody id="monthly-body"></tbody>
-        </table>
-      </div>
+    <div class="field">
+      <label>Contractual EMI</label>
+      <div class="irow" style="pointer-events:none;"><span class="pfx">₹</span><input type="text" id="p-emi" readonly></div>
+      <div class="hint muted" id="p-emi-hint"></div>
+    </div>
+    <div class="field">
+      <label>EMI start month</label>
+      <div class="irow"><span class="pfx">📅</span><input type="month" id="p-start" value="2026-12"></div>
     </div>
   </div>
 
-  <!-- ══ PREPAYMENTS PAGE ══ -->
-  <div class="page" id="pg-prepay">
-    <div class="card">
-      <div class="card-title">💰 Lump-sum prepayments</div>
-      <div id="pp-list"></div>
-      <button class="add-btn" onclick="addPrepayment()">+ Add prepayment</button>
+  <!-- Progress ring card -->
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div><div class="card-title">Loan Snapshot</div><div class="card-sub">With your current prepayment plan</div></div>
     </div>
-    <div class="card" id="pp-summary-card">
-      <div class="card-title">📈 Prepayment impact</div>
-      <div class="grid2" id="pp-stats"></div>
-      <div style="margin-top:12px;" id="milestones-list"></div>
+    <div class="ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="64" fill="none" stroke="#E8EDF5" stroke-width="14"/>
+        <circle id="ring-progress" cx="80" cy="80" r="64" fill="none" stroke="#0F2D5E" stroke-width="14"
+          stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"
+          transform="rotate(-90 80 80)" style="transition:stroke-dashoffset .8s ease;"/>
+        <text x="80" y="73" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#6B7280">Paid off in</text>
+        <text id="ring-yr" x="80" y="97" text-anchor="middle" font-family="Inter,sans-serif" font-size="22" font-weight="800" fill="#0F2D5E">—</text>
+        <text id="ring-mo" x="80" y="113" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#6B7280">—</text>
+      </svg>
     </div>
+    <div class="grid2" id="profile-tiles" style="margin-top:8px;"></div>
   </div>
 
-  <!-- ══ CHARTS PAGE ══ -->
-  <div class="page" id="pg-charts">
-
-    <div class="card">
-      <div class="card-title">📉 Loan balance over time</div>
-      <div class="tab-row">
-        <button class="tab-btn active" id="ct-balance" onclick="switchChart('balance')">Balance</button>
-        <button class="tab-btn" id="ct-split" onclick="switchChart('split')">Interest split</button>
-        <button class="tab-btn" id="ct-compare" onclick="switchChart('compare')">Comparison</button>
-      </div>
-      <div class="chart-wrap"><canvas id="main-chart" role="img" aria-label="Loan chart"></canvas></div>
+  <!-- Moratorium -->
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      <div><div class="card-title">Moratorium Period</div><div class="card-sub">Pre-EMI interest-only phase</div></div>
     </div>
-
-    <div class="card">
-      <div class="card-title">📊 Interest vs principal</div>
-      <div class="prog-row"><div class="prog-label">Your plan</div><div class="prog-track"><div class="prog-fill" id="pb-yours" style="background:#1B4F8A"></div></div><div class="prog-val" id="pv-yours" style="color:var(--accent)">—</div></div>
-      <div class="prog-row"><div class="prog-label">15yr normal</div><div class="prog-track"><div class="prog-fill" id="pb-15" style="background:#7ab3d4"></div></div><div class="prog-val" id="pv-15">—</div></div>
-      <div class="prog-row"><div class="prog-label">20yr normal</div><div class="prog-track"><div class="prog-fill" id="pb-20" style="background:#c9dce9"></div></div><div class="prog-val" id="pv-20">—</div></div>
+    <div class="grid2">
+      <div class="field"><label>Duration</label><div class="irow"><span class="pfx">mo</span><input type="number" id="m-months" inputmode="numeric" value="3" min="0" max="36"></div></div>
+      <div class="field"><label>Start month</label><div class="irow"><span class="pfx">📅</span><input type="month" id="m-start" value="2026-08"></div></div>
     </div>
-
-    <div class="card">
-      <div class="card-title">🗓 Year-by-year summary</div>
-      <div class="table-scroll">
-        <table class="month-table" id="yearly-table">
-          <thead><tr><th style="text-align:left;">Year</th><th>Interest paid</th><th>Principal paid</th><th>Balance</th></tr></thead>
-          <tbody id="yearly-body"></tbody>
-        </table>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ══ SETTINGS PAGE ══ -->
-  <div class="page" id="pg-settings">
-
-    <div class="card">
-      <div class="card-title">📐 Rate scenarios</div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Since your rate is floating, see how your EMI and total interest change at different rates.</p>
-      <div id="rate-scenarios"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🧮 What-if calculator</div>
-      <div class="field">
-        <label>If rate changes to (%)</label>
-        <div class="irow"><span class="pfx">%</span><input type="number" id="wi-rate" inputmode="decimal" value="8.0" step="0.25" oninput="updateWhatIf()"></div>
-      </div>
-      <div class="grid2" id="whatif-stats" style="margin-top:10px;"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">ℹ️ About this app</div>
-      <div style="font-size:12px;color:var(--muted);line-height:1.8;">
-        <p>All calculations use the <strong>monthly reducing balance method</strong> as mandated by RBI.</p>
-        <p style="margin-top:8px;">Your data is securely stored in Firebase and syncs across all your devices in real time.</p>
-        <p style="margin-top:8px;">Rate is floating (RLLR-linked). Update the current rate in Profile whenever SBI sends you a rate change notification.</p>
-      </div>
-    </div>
-
+    <div class="divider"></div>
+    <div class="section-hdr">Disbursement tranches</div>
+    <div id="moro-tranches"></div>
+    <button class="add-btn" onclick="addTranche()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add tranche
+    </button>
+    <div id="moro-summary" style="margin-top:12px;"></div>
   </div>
 
 </div>
+
+<!-- ══════════════════ MONTHLY ══════════════════ -->
+<div class="page" id="pg-monthly">
+  <div class="card" style="padding:14px;">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+      <div><div class="card-title">Monthly EMI Tracker</div><div class="card-sub">Enter extra payments in the last column</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl" id="monthly-tbl">
+        <thead><tr>
+          <th style="text-align:left;">Month</th>
+          <th>Opening</th>
+          <th>Interest</th>
+          <th>Principal</th>
+          <th>Extra paid</th>
+          <th>Closing</th>
+        </tr></thead>
+        <tbody id="monthly-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PREPAYMENTS ══════════════════ -->
+<div class="page" id="pg-prepay">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <div><div class="card-title">Lump-sum Prepayments</div><div class="card-sub">ELSS redemptions, RD maturities, bonuses</div></div>
+    </div>
+    <div id="pp-list"></div>
+    <button class="add-btn" onclick="addPrepayment()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add prepayment
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+      <div><div class="card-title">Prepayment Impact</div><div class="card-sub">How prepayments change your loan trajectory</div></div>
+    </div>
+    <div class="grid2" id="pp-tiles" style="margin-bottom:14px;"></div>
+    <div class="section-hdr">Milestones</div>
+    <div id="milestones"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ CHARTS ══════════════════ -->
+<div class="page" id="pg-charts">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+      <div><div class="card-title">Loan Balance</div><div class="card-sub">Visual trajectory over time</div></div>
+    </div>
+    <div class="ctab-row">
+      <button class="ctab active" id="ct-bal" onclick="switchChart('bal')">Balance</button>
+      <button class="ctab" id="ct-split" onclick="switchChart('split')">Interest split</button>
+      <button class="ctab" id="ct-cmp" onclick="switchChart('cmp')">Comparison</button>
+    </div>
+    <div class="chart-wrap"><canvas id="main-chart" aria-label="Loan chart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div><div class="card-title">Interest Comparison</div><div class="card-sub">Your plan vs standard tenures</div></div>
+    </div>
+    <div class="pbar-row"><div class="pbar-lbl">Your plan</div><div class="pbar-track"><div class="pbar-fill" id="pb-yours" style="background:var(--navy);"></div></div><div class="pbar-val" id="pv-yours" style="color:var(--navy);">—</div></div>
+    <div class="pbar-row"><div class="pbar-lbl">15yr normal</div><div class="pbar-track"><div class="pbar-fill" id="pb-15" style="background:#7ab3d4;"></div></div><div class="pbar-val" id="pv-15">—</div></div>
+    <div class="pbar-row"><div class="pbar-lbl">20yr normal</div><div class="pbar-track"><div class="pbar-fill" id="pb-20" style="background:#c9dce9;"></div></div><div class="pbar-val" id="pv-20">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
+      <div><div class="card-title">Year-by-Year Summary</div><div class="card-sub">Annual interest, principal & balance</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th style="text-align:left;">Year</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead>
+        <tbody id="yearly-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SETTINGS ══════════════════ -->
+<div class="page" id="pg-settings">
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div><div class="card-title">Rate Scenarios</div><div class="card-sub">Floating rate — plan for changes</div></div>
+    </div>
+    <div class="info-box" style="margin-bottom:12px;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p>Your rate is floating (RLLR-linked). Update the rate in Profile after each SBI revision notice. Use this section to plan for potential future changes.</p>
+    </div>
+    <div id="rate-scenarios"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div><div class="card-title">What-If Calculator</div><div class="card-sub">See impact of any rate change</div></div>
+    </div>
+    <div class="field"><label>If rate changes to</label><div class="irow"><span class="pfx">%</span><input type="number" id="wi-rate" inputmode="decimal" value="8.0" step="0.25" oninput="updateWhatIf()"></div></div>
+    <div class="grid2" id="wi-tiles" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div><div class="card-title">About</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;font-weight:500;">
+      <p>Calculations use the <strong style="color:var(--text);">monthly reducing balance method</strong> as mandated by RBI for all home loans.</p>
+      <p style="margin-top:8px;">Data is synced to Firebase in real time — accessible on any device, any browser.</p>
+      <p style="margin-top:8px;">The closing date shown is the actual month your outstanding principal reaches zero, given your current EMI and prepayments.</p>
+    </div>
+  </div>
+
+</div>
+</div><!-- end page-wrap -->
 
 <div id="install-banner">
-  <p>📲 Install on your home screen</p>
+  <p>Install on your home screen for the best experience</p>
   <button class="ibtn" onclick="installApp()">Install</button>
-  <button class="idismiss" onclick="dismissInstall()">×</button>
+  <button class="idism" onclick="dismissInstall()">×</button>
 </div>
 
+<!-- Bottom Nav -->
 <nav>
-  <button class="nav-btn active" onclick="goPage('profile',this)"><span class="icon">👤</span><span class="label">Profile</span></button>
-  <button class="nav-btn" onclick="goPage('monthly',this)"><span class="icon">📅</span><span class="label">Monthly</span></button>
-  <button class="nav-btn" onclick="goPage('prepay',this)"><span class="icon">💰</span><span class="label">Prepay</span></button>
-  <button class="nav-btn" onclick="goPage('charts',this)"><span class="icon">📊</span><span class="label">Charts</span></button>
-  <button class="nav-btn" onclick="goPage('settings',this)"><span class="icon">⚙️</span><span class="label">Settings</span></button>
+  <button class="nb active" onclick="goPage('profile',this)">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Profile</span>
+  </button>
+  <button class="nb" onclick="goPage('monthly',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+    <span>Monthly</span>
+  </button>
+  <button class="nb" onclick="goPage('prepay',this)">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <span>Prepay</span>
+  </button>
+  <button class="nb" onclick="goPage('charts',this)">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Charts</span>
+  </button>
+  <button class="nb" onclick="goPage('settings',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Settings</span>
+  </button>
 </nav>
 
 <script>
-// ── Firebase ─────────────────────────────────────────────
 firebase.initializeApp({
   apiKey:"AIzaSyCNtBglOfE8KthWMG3p6ggvgom7EvqcFVA",
   authDomain:"home-loan-tracker-8c816.firebaseapp.com",
   databaseURL:"https://home-loan-tracker-8c816-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId:"home-loan-tracker-8c816",
-  storageBucket:"home-loan-tracker-8c816.firebasestorage.app",
-  messagingSenderId:"823488628454",
-  appId:"1:823488628454:web:f40f9740a104836f37dd27"
+  projectId:"home-loan-tracker-8c816",storageBucket:"home-loan-tracker-8c816.firebasestorage.app",
+  messagingSenderId:"823488628454",appId:"1:823488628454:web:f40f9740a104836f37dd27"
 });
-const db = firebase.database();
-const REF = db.ref('loanDataV2');
+const db=firebase.database(), REF=db.ref('loanDataV3');
+const $=id=>document.getElementById(id);
 
-// ── Default state ─────────────────────────────────────────
-const DEF = {
-  principal:3450000, rate:7.25, tenure:20,
-  emiStart:'2026-12',
-  moroMonths:3, moroStart:'2026-08',
-  tranches:[
-    {amount:1725000, month:'2026-08'},
-    {amount:1725000, month:'2026-10'},
-  ],
+const DEF={
+  principal:3450000,rate:7.25,tenure:20,emiStart:'2026-12',
+  moroMonths:3,moroStart:'2026-08',
+  tranches:[{amount:1725000,month:'2026-08'},{amount:1725000,month:'2026-10'}],
   prepayments:[
-    {month:1,  amount:176000, label:'ELSS Batch 1'},
-    {month:12, amount:124000, label:'RD Year 1'},
-    {month:16, amount:162500, label:'ELSS Batch 2'},
-    {month:24, amount:124000, label:'RD Year 2'},
-    {month:36, amount:124000, label:'RD Year 3'},
-    {month:48, amount:124000, label:'RD Year 4'},
-    {month:60, amount:124000, label:'RD Year 5'},
+    {month:1,amount:176000,label:'ELSS Batch 1'},{month:12,amount:124000,label:'RD Year 1'},
+    {month:16,amount:162500,label:'ELSS Batch 2'},{month:24,amount:124000,label:'RD Year 2'},
+    {month:36,amount:124000,label:'RD Year 3'},{month:48,amount:124000,label:'RD Year 4'},
+    {month:60,amount:124000,label:'RD Year 5'},
   ],
-  extraPayments:{} // keyed by month index "1","2",...
+  extraPayments:{}
 };
+let S=JSON.parse(JSON.stringify(DEF));
+let saveTimer=null,isLoaded=false,chartInst=null,chartTab='bal',currentPage='profile';
 
-let S = JSON.parse(JSON.stringify(DEF)); // live state
-let saveTimer = null;
-let isLoaded  = false;
-let chartInst = null;
-let chartTab  = 'balance';
-let currentPage = 'profile';
-
-// ── Utils ─────────────────────────────────────────────────
-const $ = id => document.getElementById(id);
-function calcEMI(P,r,n){if(r===0)return P/n;return P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);}
-function fmtINR(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+// Utils
+function calcEMI(P,r,n){if(!r)return P/n;return P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);}
+function fmtI(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
 function fmtL(n){return '₹'+(n/100000).toFixed(2)+'L';}
 function fmtLs(n){return '₹'+(n/100000).toFixed(1)+'L';}
-function monthName(ym){ // "2026-12" -> "Dec 2026"
-  const [y,m]=ym.split('-');
-  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+y;
-}
-function addMonths(ym,n){
-  let [y,m]=ym.split('-').map(Number);
-  m+=n; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;}
-  return y+'-'+String(m).padStart(2,'0');
-}
-function monthsBetween(a,b){ // "2026-08" "2026-12"
-  const [ay,am]=a.split('-').map(Number);
-  const [by,bm]=b.split('-').map(Number);
-  return (by-ay)*12+(bm-am);
-}
+function mName(ym){const[y,m]=ym.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+y;}
+function addM(ym,n){let[y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++;}while(m<1){m+=12;y--;}return y+'-'+String(m).padStart(2,'0');}
 
-// ── Sync status ───────────────────────────────────────────
-function setSyncing(state,text){
-  const el=$('sync-badge'); el.className=state;
-  $('sync-text').textContent=text;
-}
-function scheduleSave(){
+// Sync
+function setSyncing(s,t){const el=$('sync-pill');el.className=s;$('sync-text').textContent=t;}
+function save(){
   if(!isLoaded)return;
-  setSyncing('saving','Saving...');
+  setSyncing('saving','Saving…');
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
-    try{ await REF.set(S); setSyncing('saved','Saved ✓'); setTimeout(()=>setSyncing('','Synced'),2000); }
-    catch(e){ setSyncing('error','Offline'); }
+    try{await REF.set(S);setSyncing('saved','Saved ✓');setTimeout(()=>setSyncing('','Synced'),2000);}
+    catch{setSyncing('error','Offline');}
   },900);
 }
 
-// ── Firebase init ─────────────────────────────────────────
+// Firebase init
 async function initFirebase(){
-  try{
-    const snap = await REF.once('value');
-    if(snap.val()) S = Object.assign(JSON.parse(JSON.stringify(DEF)), snap.val());
-  }catch(e){}
+  try{const snap=await REF.once('value');if(snap.val())S=Object.assign(JSON.parse(JSON.stringify(DEF)),snap.val());}catch{}
   isLoaded=true;
   $('loading').style.display='none';
-  applyStateToUI();
-  renderAll();
-  setSyncing('saved','Synced');
-  setTimeout(()=>setSyncing('','Synced'),2000);
+  applyUI();renderAll();
+  setSyncing('saved','Synced');setTimeout(()=>setSyncing('','Synced'),2000);
 }
 
-// ── Apply state to UI fields ──────────────────────────────
-function applyStateToUI(){
-  $('p-principal').value = S.principal;
-  $('p-rate').value      = S.rate;
-  $('p-tenure').value    = S.tenure;
-  $('p-start').value     = S.emiStart||'2026-12';
-  $('m-months').value    = S.moroMonths||0;
-  $('m-start').value     = S.moroStart||'2026-08';
+function applyUI(){
+  $('p-principal').value=S.principal;$('p-rate').value=S.rate;
+  $('p-tenure').value=S.tenure;$('p-start').value=S.emiStart||'2026-12';
+  $('m-months').value=S.moroMonths||0;$('m-start').value=S.moroStart||'2026-08';
 }
-
-// ── Read UI fields into state ─────────────────────────────
 function readUI(){
-  S.principal  = parseFloat($('p-principal').value)||DEF.principal;
-  S.rate       = parseFloat($('p-rate').value)||DEF.rate;
-  S.tenure     = parseInt($('p-tenure').value)||DEF.tenure;
-  S.emiStart   = $('p-start').value||'2026-12';
-  S.moroMonths = parseInt($('m-months').value)||0;
-  S.moroStart  = $('m-start').value||'2026-08';
+  S.principal=parseFloat($('p-principal').value)||DEF.principal;
+  S.rate=parseFloat($('p-rate').value)||DEF.rate;
+  S.tenure=parseInt($('p-tenure').value)||DEF.tenure;
+  S.emiStart=$('p-start').value||'2026-12';
+  S.moroMonths=parseInt($('m-months').value)||0;
+  S.moroStart=$('m-start').value||'2026-08';
 }
 
-// ── Navigation ────────────────────────────────────────────
-function goPage(name, btn){
+// Navigation
+function goPage(name,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  $('pg-'+name).classList.add('active');
-  btn.classList.add('active');
-  currentPage=name;
-  $('page-wrap').scrollTop=0;
-  if(name==='monthly')  renderMonthly();
-  if(name==='charts')   renderCharts();
-  if(name==='settings') renderSettings();
-  if(name==='prepay')   renderPrepay();
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  $('pg-'+name).classList.add('active');btn.classList.add('active');
+  currentPage=name;$('page-wrap').scrollTop=0;
+  if(name==='monthly')renderMonthly();
+  if(name==='charts')renderCharts();
+  if(name==='settings')renderSettings();
+  if(name==='prepay')renderPrepay();
 }
 
-// ── Core simulation ───────────────────────────────────────
-function simulate(principal, annualRate, tenure, ppList, extraMap){
-  const r = annualRate/12/100, n = tenure*12;
-  const contractEMI = calcEMI(principal,r,n);
-  const ppMap={};
-  (ppList||[]).forEach(p=>{ ppMap[p.month]=(ppMap[p.month]||0)+p.amount; });
-  let bal=principal, totalInt=0;
-  const rows=[], ppMonths=[];
+// Core simulate — uses actual tenure for no-prepayment base case
+function simulate(P,rate,tenure,ppList,extraMap){
+  const r=rate/12/100,n=tenure*12;
+  const emi=calcEMI(P,r,n);
+  const ppMap={};(ppList||[]).forEach(p=>{ppMap[p.month]=(ppMap[p.month]||0)+p.amount;});
+  let bal=P,totalInt=0;
+  const rows=[],ppMonths=[];
   for(let m=1;m<=n;m++){
     if(bal<=0)break;
-    const interest=bal*r;
-    const extra=parseFloat((extraMap||{})[m])||0;
-    const principal_paid=Math.min(contractEMI-interest+extra, bal);
+    const interest=bal*r,extra=parseFloat((extraMap||{})[m])||0;
     const pp=ppMap[m]||0;
-    const openBal=bal;
-    bal=Math.max(0,bal-principal_paid-pp);
+    const prin=Math.min(emi-interest+extra,bal);
+    const open=bal;
+    bal=Math.max(0,bal-prin-pp);
     totalInt+=interest;
-    if(pp) ppMonths.push(m);
-    rows.push({m,openBal,interest,principal:principal_paid,extra,pp,closeBal:bal});
+    if(pp)ppMonths.push(m);
+    rows.push({m,openBal:open,interest,principal:prin,extra,pp,closeBal:bal});
     if(bal<=0){rows[rows.length-1].closeBal=0;break;}
   }
-  return{rows,totalInt,totalMonths:rows.length,contractEMI,ppMonths};
+  return{rows,totalInt,totalMonths:rows.length,emi,ppMonths};
 }
 
-// ── Render all ────────────────────────────────────────────
-function renderAll(){
-  renderProfile();
-  renderMoro();
-  if(currentPage==='monthly') renderMonthly();
-  if(currentPage==='charts')  renderCharts();
-  if(currentPage==='prepay')  renderPrepay();
-  if(currentPage==='settings')renderSettings();
-}
+// Render all
+function renderAll(){renderProfile();renderMoro();if(currentPage==='monthly')renderMonthly();if(currentPage==='charts')renderCharts();if(currentPage==='prepay')renderPrepay();if(currentPage==='settings')renderSettings();}
 
-// ── Profile page ──────────────────────────────────────────
+// Profile
 function renderProfile(){
-  const r=S.rate/12/100, n=S.tenure*12, P=S.principal;
+  const P=S.principal,r=S.rate/12/100,n=S.tenure*12;
   const emi=calcEMI(P,r,n);
-  $('p-emi').value=fmtINR(emi);
-  const int20=calcEMI(P,r,240)*240-P;
-  $('p-emi-hint').textContent=`Total repayment at normal pace: ${fmtL(P+int20)} over ${S.tenure} years`;
-  $('p-emi-hint').className='hint';
-
+  $('p-emi').value=fmtI(Math.round(emi));
+  const int20=emi*n-P;
+  $('p-emi-hint').textContent='Total repayment at base pace: '+fmtL(P+int20);
   const res=simulate(P,S.rate,S.tenure,S.prepayments,S.extraPayments);
   const saved=int20-res.totalInt;
-  const yr=Math.floor(res.totalMonths/12), mo=res.totalMonths%12;
-
-  $('profile-stats').innerHTML=`
-    <div class="stat-tile blue"><div class="tile-label blue">Contractual EMI</div><div class="tile-val blue">${fmtINR(Math.round(emi))}</div><div class="tile-sub">per month</div></div>
-    <div class="stat-tile"><div class="tile-label">Tenure</div><div class="tile-val">${S.tenure}yr</div><div class="tile-sub">sanctioned</div></div>
-    <div class="stat-tile green"><div class="tile-label green">Closes in</div><div class="tile-val green">${yr}yr ${mo>0?mo+'m':''}</div><div class="tile-sub">${addMonths(S.emiStart,res.totalMonths-1)}</div></div>
-    <div class="stat-tile orange"><div class="tile-label orange">Interest saved</div><div class="tile-val orange">${fmtLs(Math.max(0,saved))}</div><div class="tile-sub">vs normal 20yr</div></div>
+  const yr=Math.floor(res.totalMonths/12),mo=res.totalMonths%12;
+  const closesYM=addM(S.emiStart,res.totalMonths-1);
+  // Ring
+  const pct=Math.min(1,(S.tenure*12-res.totalMonths)/(S.tenure*12));
+  const circ=2*Math.PI*64;
+  $('ring-progress').style.strokeDashoffset=circ*(1-pct);
+  $('ring-yr').textContent=yr>0?yr+'yr':mo+'m';
+  $('ring-mo').textContent=mo>0&&yr>0?mo+'m left':'Closes '+mName(closesYM);
+  $('profile-tiles').innerHTML=`
+    <div class="tile navy"><div class="tile-lbl">Contractual EMI</div><div class="tile-val">${fmtI(Math.round(emi))}</div><div class="tile-sub">per month</div></div>
+    <div class="tile green"><div class="tile-lbl">Interest Saved</div><div class="tile-val">${fmtLs(Math.max(0,saved))}</div><div class="tile-sub">vs 20yr normal</div></div>
+    <div class="tile amber"><div class="tile-lbl">Total Interest</div><div class="tile-val">${fmtLs(res.totalInt)}</div><div class="tile-sub">you will pay</div></div>
+    <div class="tile gray"><div class="tile-lbl">Closes</div><div class="tile-val" style="font-size:14px;">${mName(closesYM)}</div><div class="tile-sub">${yr}yr ${mo>0?mo+'m':''} from start</div></div>
   `;
 }
 
-// ── Moratorium ────────────────────────────────────────────
-let tranches = [];
+// Moratorium
 function renderMoro(){
-  tranches = S.tranches||[];
-  const wrap=$('moro-tranches');
-  wrap.innerHTML='';
-  let totalPaid=0;
-  tranches.forEach((t,i)=>{
-    const preEMI=t.amount*(S.rate/12/100);
-    totalPaid+=preEMI;
-    const row=document.createElement('div');
-    row.style.cssText='display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;background:var(--surface2);border-radius:10px;padding:10px;margin-bottom:8px;';
-    row.innerHTML=`
-      <div><div class="mini-lbl">Amount disbursed (₹)</div><input class="pp-item input" style="border:1.5px solid var(--border);border-radius:8px;padding:7px 8px;font-size:13px;width:100%;background:var(--surface);outline:none;" type="number" inputmode="numeric" value="${t.amount}" onchange="updateTranche(${i},'amount',this.value)"></div>
-      <div><div class="mini-lbl">Month</div><input style="border:1.5px solid var(--border);border-radius:8px;padding:7px 8px;font-size:13px;width:100%;background:var(--surface);outline:none;" type="month" value="${t.month}" onchange="updateTranche(${i},'month',this.value)"></div>
-      <button class="del-btn" onclick="removeTranche(${i})">×</button>
-      <div style="grid-column:1/-1;font-size:11px;color:var(--muted);">Pre-EMI: <strong style="color:var(--orange);">${fmtINR(Math.round(preEMI))}/month</strong></div>
+  const wrap=$('moro-tranches');wrap.innerHTML='';
+  let totalPreEMI=0;
+  (S.tranches||[]).forEach((t,i)=>{
+    const pre=t.amount*(S.rate/12/100);totalPreEMI+=pre;
+    const div=document.createElement('div');div.className='moro-item';
+    div.innerHTML=`
+      <div class="moro-item-grid">
+        <div><div class="mlbl">Amount (₹)</div><input type="number" inputmode="numeric" value="${t.amount}" style="border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;width:100%;background:var(--surface);outline:none;font-family:var(--font);" onchange="updateTranche(${i},'amount',this.value)"></div>
+        <div><div class="mlbl">Month</div><input type="month" value="${t.month}" style="border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;width:100%;background:var(--surface);outline:none;font-family:var(--font);" onchange="updateTranche(${i},'month',this.value)"></div>
+        <button class="del-btn" onclick="removeTranche(${i})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
+      </div>
+      <div class="moro-note">Pre-EMI: <strong>${fmtI(Math.round(pre))}/month</strong> on this tranche</div>
     `;
-    wrap.appendChild(row);
+    wrap.appendChild(div);
   });
-
-  // Summary
-  const moroEnd=addMonths(S.moroStart,S.moroMonths);
-  const n=S.moroMonths;
+  const n=S.moroMonths||0;
+  const end=addM(S.moroStart,n);
   $('moro-summary').innerHTML=n>0?`
-    <div style="background:var(--orange-light);border-radius:10px;padding:12px;font-size:12px;">
-      <div style="font-weight:700;color:var(--orange);margin-bottom:6px;">Pre-EMI summary</div>
-      <div style="color:var(--text);">Period: <strong>${monthName(S.moroStart)}</strong> → <strong>${monthName(moroEnd)}</strong> (${n} months)</div>
-      <div style="margin-top:4px;color:var(--text);">Estimated total pre-EMI cost: <strong style="color:var(--orange);">${fmtINR(Math.round(totalPaid*n/Math.max(tranches.length,1)))}</strong></div>
-      <div style="margin-top:4px;color:var(--muted);">No principal reduction during this period.</div>
-    </div>
+    <div class="info-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <p><strong>${mName(S.moroStart)}</strong> → <strong>${mName(end)}</strong> · ${n} months<br>No principal reduction during this period. Pre-EMI goes entirely to interest.</p></div>
   `:'';
 }
-function addTranche(){
-  S.tranches=S.tranches||[];
-  S.tranches.push({amount:1000000,month:S.moroStart||'2026-08'});
-  renderMoro(); scheduleSave();
-}
-function removeTranche(i){ S.tranches.splice(i,1); renderMoro(); scheduleSave(); }
-function updateTranche(i,field,val){
-  S.tranches[i][field]=field==='amount'?parseFloat(val)||0:val;
-  renderMoro(); scheduleSave();
-}
+function addTranche(){S.tranches=S.tranches||[];S.tranches.push({amount:1000000,month:S.moroStart||'2026-08'});renderMoro();save();}
+function removeTranche(i){S.tranches.splice(i,1);renderMoro();save();}
+function updateTranche(i,f,v){S.tranches[i][f]=f==='amount'?parseFloat(v)||0:v;renderMoro();save();}
 
-// ── Monthly tracker ───────────────────────────────────────
+// Monthly
 function renderMonthly(){
   const res=simulate(S.principal,S.rate,S.tenure,S.prepayments,S.extraPayments);
-  const body=$('monthly-body');
-  body.innerHTML='';
+  const body=$('monthly-body');body.innerHTML='';
   const now=new Date();
-  const startYM=S.emiStart||'2026-12';
-  const [sy,sm]=startYM.split('-').map(Number);
-
-  res.rows.forEach((row,idx)=>{
-    const m=idx+1;
-    const rowYM=addMonths(startYM,m-1);
-    const [ry,rm]=rowYM.split('-').map(Number);
-    const rowDate=new Date(ry,rm-1,1);
-    const isPast=rowDate<now;
-    const isCurrent=ry===now.getFullYear()&&rm===now.getMonth()+1;
+  res.rows.forEach((row)=>{
+    const ym=addM(S.emiStart,row.m-1);
+    const[ry,rm]=ym.split('-').map(Number);
+    const dt=new Date(ry,rm-1,1);
+    const isPast=dt<new Date(now.getFullYear(),now.getMonth(),1);
+    const isCur=ry===now.getFullYear()&&rm===now.getMonth()+1;
     const tr=document.createElement('tr');
-    if(isPast&&!isCurrent) tr.className='paid';
-    if(isCurrent) tr.className='current';
-    const ppNote=row.pp>0?`<br><span style="font-size:10px;color:var(--green);">+${fmtINR(row.pp)} prepaid</span>`:'';
+    tr.className=isCur?'is-current':isPast?'is-past':'';
+    const ppTag=row.pp>0?`<br><span style="font-size:10px;color:var(--green);font-weight:600;">+${fmtI(row.pp)} prepaid</span>`:'';
     tr.innerHTML=`
-      <td>${monthName(rowYM)}${ppNote}</td>
-      <td>${fmtINR(Math.round(row.openBal))}</td>
-      <td style="color:var(--orange);">${fmtINR(Math.round(row.interest))}</td>
-      <td style="color:var(--green);">${fmtINR(Math.round(row.principal))}</td>
-      <td><input class="extra-inp" type="number" inputmode="numeric" placeholder="0" value="${row.extra||''}" onchange="setExtra(${m},this.value)"></td>
-      <td style="font-weight:700;">${fmtINR(Math.round(row.closeBal))}</td>
+      <td>${mName(ym)}${ppTag}</td>
+      <td>${fmtI(Math.round(row.openBal))}</td>
+      <td style="color:var(--amber);font-weight:600;">${fmtI(Math.round(row.interest))}</td>
+      <td style="color:var(--green);font-weight:600;">${fmtI(Math.round(row.principal))}</td>
+      <td><input class="xinp" type="number" inputmode="numeric" placeholder="0" value="${row.extra||''}" onchange="setExtra(${row.m},this.value)"></td>
+      <td style="font-weight:700;">${fmtI(Math.round(row.closeBal))}</td>
     `;
     body.appendChild(tr);
   });
 }
-function setExtra(month,val){
-  if(!S.extraPayments) S.extraPayments={};
-  const v=parseFloat(val)||0;
-  if(v>0) S.extraPayments[month]=v; else delete S.extraPayments[month];
-  scheduleSave();
-  renderMonthly();
-  renderProfile();
+function setExtra(m,v){
+  if(!S.extraPayments)S.extraPayments={};
+  const val=parseFloat(v)||0;
+  if(val>0)S.extraPayments[m]=val;else delete S.extraPayments[m];
+  save();renderMonthly();renderProfile();
 }
 
-// ── Prepayments page ──────────────────────────────────────
+// Prepayments
 function renderPrepay(){
-  const list=$('pp-list');
-  list.innerHTML='';
-  if(!S.prepayments||S.prepayments.length===0){
-    list.innerHTML='<div class="empty">No prepayments added yet.</div>';
-  } else {
+  const list=$('pp-list');list.innerHTML='';
+  if(!S.prepayments||!S.prepayments.length){list.innerHTML='<div class="empty">No prepayments yet. Add your first one below.</div>';}
+  else{
     S.prepayments.forEach((pp,i)=>{
-      const div=document.createElement('div'); div.className='pp-item';
+      const div=document.createElement('div');div.className='pp-item';
       div.innerHTML=`
-        <div><div class="mini-lbl">EMI month #</div><input type="number" inputmode="numeric" min="1" max="360" value="${pp.month}" onchange="updatePP(${i},'month',this.value)"></div>
-        <div><div class="mini-lbl">Amount (₹)</div><input type="number" inputmode="numeric" min="1000" step="1000" value="${pp.amount}" onchange="updatePP(${i},'amount',this.value)"></div>
-        <button class="del-btn" onclick="removePP(${i})">×</button>
-        <div style="grid-column:1/-1;font-size:11px;color:var(--muted);">${pp.label||'Prepayment'}</div>
+        <div><div class="mlbl">EMI Month #</div><input type="number" inputmode="numeric" min="1" max="360" value="${pp.month}" onchange="updatePP(${i},'month',this.value)"></div>
+        <div><div class="mlbl">Amount (₹)</div><input type="number" inputmode="numeric" min="1000" step="1000" value="${pp.amount}" onchange="updatePP(${i},'amount',this.value)"></div>
+        <button class="del-btn" onclick="removePP(${i})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
+        <div class="pp-lbl-row"><div class="mlbl" style="white-space:nowrap;margin-bottom:0;">Label</div><input type="text" value="${pp.label||''}" placeholder="e.g. ELSS Batch 1" onchange="updatePP(${i},'label',this.value)"></div>
       `;
       list.appendChild(div);
     });
   }
-
-  // Impact stats
-  const P=S.principal, r=S.rate, n=S.tenure;
-  const res=simulate(P,r,n,S.prepayments,S.extraPayments);
-  const resNone=simulate(P,r,n,[],{});
-  const int20=calcEMI(P,r/12/100,240)*240-P;
-  const saved=int20-res.totalInt;
-  const yr=Math.floor(res.totalMonths/12), mo=res.totalMonths%12;
-  $('pp-stats').innerHTML=`
-    <div class="stat-tile green"><div class="tile-label green">Interest saved</div><div class="tile-val green">${fmtLs(Math.max(0,saved))}</div><div class="tile-sub">vs 20yr normal</div></div>
-    <div class="stat-tile blue"><div class="tile-label blue">Closes in</div><div class="tile-val blue">${yr}yr ${mo>0?mo+'m':''}</div><div class="tile-sub">from EMI start</div></div>
-    <div class="stat-tile orange"><div class="tile-label orange">Total prepaid</div><div class="tile-val orange">${fmtLs((S.prepayments||[]).reduce((a,p)=>a+p.amount,0))}</div><div class="tile-sub">lump-sum total</div></div>
-    <div class="stat-tile"><div class="tile-label">Total interest</div><div class="tile-val">${fmtLs(res.totalInt)}</div><div class="tile-sub">you will pay</div></div>
-  `;
-
-  // Milestones
-  const ml=$('milestones-list'); ml.innerHTML='';
-  const startYM=S.emiStart||'2026-12';
-  const items=[{m:0,label:'EMI starts',color:'#1B4F8A',bal:P}];
-  res.ppMonths.forEach(m=>{
-    const pp=S.prepayments.find(p=>p.month===m);
-    items.push({m,label:(pp?pp.label:'Prepayment')+' prepayment',color:'#eb6834',bal:res.rows[m-1]?.closeBal||0});
-  });
-  const last=res.rows[res.rows.length-1];
-  items.push({m:res.totalMonths,label:'🎉 Loan paid off',color:'#0d7f52',bal:0});
-  items.forEach(item=>{
-    const ym=addMonths(startYM,item.m);
-    const div=document.createElement('div'); div.className='milestone';
-    div.innerHTML=`<span class="m-dot" style="background:${item.color}"></span><span class="m-date">${monthName(ym)}</span><span class="m-desc">${item.label}</span><span class="m-bal" style="color:${item.color}">${item.bal===0?'₹0':fmtLs(item.bal)}</span>`;
-    ml.appendChild(div);
-  });
-}
-function addPrepayment(){
-  if(!S.prepayments) S.prepayments=[];
-  const last=S.prepayments.length>0?S.prepayments[S.prepayments.length-1].month+12:12;
-  S.prepayments.push({month:last,amount:100000,label:'Prepayment'});
-  renderPrepay(); scheduleSave();
-}
-function removePP(i){ S.prepayments.splice(i,1); renderPrepay(); renderProfile(); scheduleSave(); }
-function updatePP(i,field,val){ S.prepayments[i][field]=parseFloat(val)||0; renderPrepay(); renderProfile(); scheduleSave(); }
-
-// ── Charts page ───────────────────────────────────────────
-function switchChart(tab){
-  chartTab=tab;
-  ['balance','split','compare'].forEach(t=>{
-    $('ct-'+t).classList.toggle('active',t===tab);
-  });
-  renderCharts();
-}
-
-function renderCharts(){
-  if(chartInst){chartInst.destroy();chartInst=null;}
   const P=S.principal,r=S.rate,n=S.tenure;
   const res=simulate(P,r,n,S.prepayments,S.extraPayments);
-  const rr=r/12/100;
-  const int20=calcEMI(P,rr,240)*240-P;
-  const int15=calcEMI(P,rr,180)*180-P;
-  const startYM=S.emiStart||'2026-12';
-
-  // Labels every 6 months
-  const labels=res.rows.map((row,i)=>{
-    const ym=addMonths(startYM,i);
-    const [y,m]=ym.split('-').map(Number);
-    return m===1||m===7?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' '+y:'';
+  const rr=r/12/100,int20=calcEMI(P,rr,240)*240-P;
+  const saved=int20-res.totalInt,yr=Math.floor(res.totalMonths/12),mo=res.totalMonths%12;
+  const totalPP=(S.prepayments||[]).reduce((a,p)=>a+p.amount,0);
+  $('pp-tiles').innerHTML=`
+    <div class="tile green"><div class="tile-lbl">Interest Saved</div><div class="tile-val">${fmtLs(Math.max(0,saved))}</div><div class="tile-sub">vs 20yr normal</div></div>
+    <div class="tile navy"><div class="tile-lbl">Closes In</div><div class="tile-val">${yr>0?yr+'yr':''} ${mo>0?mo+'m':''}</div><div class="tile-sub">from EMI start</div></div>
+    <div class="tile amber"><div class="tile-lbl">Total Prepaid</div><div class="tile-val">${fmtLs(totalPP)}</div><div class="tile-sub">lump-sum</div></div>
+    <div class="tile gray"><div class="tile-lbl">Total Interest</div><div class="tile-val">${fmtLs(res.totalInt)}</div><div class="tile-sub">you will pay</div></div>
+  `;
+  const ml=$('milestones');ml.innerHTML='';
+  const start=S.emiStart||'2026-12';
+  [{m:0,label:'EMI starts',color:'#0F2D5E',bal:P},...res.ppMonths.map(m=>{const pp=S.prepayments.find(p=>p.month===m);return{m,label:(pp?pp.label:'Prepayment'),color:'#B54708',bal:res.rows[m-1]?.closeBal||0};}),{m:res.totalMonths,label:'Loan fully paid off',color:'#0D6E47',bal:0}]
+  .forEach(item=>{
+    const ym=addM(start,item.m);
+    const d=document.createElement('div');d.className='ms';
+    d.innerHTML=`<span class="ms-dot" style="background:${item.color}"></span><span class="ms-date">${mName(ym)}</span><span class="ms-desc">${item.label}</span><span class="ms-bal" style="color:${item.color}">${item.bal===0?'₹0':fmtLs(item.bal)}</span>`;
+    ml.appendChild(d);
   });
+}
+function addPrepayment(){if(!S.prepayments)S.prepayments=[];const last=S.prepayments.length>0?S.prepayments[S.prepayments.length-1].month+12:12;S.prepayments.push({month:last,amount:100000,label:'Prepayment'});renderPrepay();save();}
+function removePP(i){S.prepayments.splice(i,1);renderPrepay();renderProfile();save();}
+function updatePP(i,f,v){S.prepayments[i][f]=f==='label'?v:parseFloat(v)||0;renderPrepay();renderProfile();save();}
 
+// Charts
+function switchChart(t){
+  chartTab=t;['bal','split','cmp'].forEach(x=>$('ct-'+x).classList.toggle('active',x===t));
+  renderCharts();
+}
+function renderCharts(){
+  if(chartInst){chartInst.destroy();chartInst=null;}
+  const P=S.principal,rate=S.rate,n=S.tenure;
+  const rr=rate/12/100;
+  const res=simulate(P,rate,n,S.prepayments,S.extraPayments);
+  const int20=calcEMI(P,rr,240)*240-P,int15=calcEMI(P,rr,180)*180-P;
+  const start=S.emiStart||'2026-12';
+  const labels=res.rows.map((_,i)=>{const ym=addM(start,i);const[y,m]=ym.split('-').map(Number);return(m===1||m===7)?['Jan','','','','','Jun','','','','','','Dec'][m-1]+' '+y:'';});
   const ctx=$('main-chart').getContext('2d');
-  let data,opts;
-
-  if(chartTab==='balance'){
-    const ppColors=res.rows.map((_,i)=>res.ppMonths.includes(i+1)?'#eb6834':'transparent');
-    const ppRad=res.rows.map((_,i)=>res.ppMonths.includes(i+1)?5:0);
-    data={labels,datasets:[{label:'Balance',data:res.rows.map(r=>Math.round(r.closeBal)),borderColor:'#1B4F8A',borderWidth:2,pointBackgroundColor:ppColors,pointBorderColor:'#fff',pointBorderWidth:2,pointRadius:ppRad,fill:true,backgroundColor:'rgba(27,79,138,0.07)',tension:0.3}]};
-    opts=cOpts(v=>fmtLs(v));
-  } else if(chartTab==='split'){
-    let cumInt=0,cumPrin=0;
-    const intData=[],prinData=[];
-    res.rows.forEach(row=>{cumInt+=row.interest;cumPrin+=row.principal;intData.push(Math.round(cumInt));prinData.push(Math.round(cumPrin));});
-    data={labels,datasets:[
-      {label:'Cumulative interest',data:intData,borderColor:'#c45c1a',borderWidth:2,pointRadius:0,fill:true,backgroundColor:'rgba(196,92,26,0.08)',tension:0.3},
-      {label:'Cumulative principal',data:prinData,borderColor:'#0d7f52',borderWidth:2,pointRadius:0,fill:true,backgroundColor:'rgba(13,127,82,0.08)',tension:0.3}
-    ]};
-    opts=cOpts(v=>fmtLs(v),true);
-  } else {
-    // Comparison bar chart
-    data={labels:['Your plan','15yr normal','20yr normal'],datasets:[{label:'Total interest',data:[Math.round(res.totalInt),Math.round(int15),Math.round(int20)],backgroundColor:['#1B4F8A','#7ab3d4','#c9dce9'],borderRadius:6}]};
-    opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'₹'+(ctx.raw/100000).toFixed(2)+'L'}}},scales:{x:{grid:{display:false},ticks:{color:'#6b7280',font:{size:11}}},y:{ticks:{callback:v=>fmtLs(v),color:'#6b7280',font:{size:10}},grid:{color:'rgba(0,0,0,0.05)'}}}};
+  if(chartTab==='bal'){
+    const ppC=res.rows.map((_,i)=>res.ppMonths.includes(i+1)?'#B54708':'transparent');
+    const ppR=res.rows.map((_,i)=>res.ppMonths.includes(i+1)?5:0);
+    chartInst=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:'Balance',data:res.rows.map(r=>Math.round(r.closeBal)),borderColor:'#0F2D5E',borderWidth:2,pointBackgroundColor:ppC,pointBorderColor:'#fff',pointBorderWidth:2,pointRadius:ppR,fill:true,backgroundColor:'rgba(15,45,94,.06)',tension:.3}]},options:cOpts(v=>fmtLs(v))});
+  }else if(chartTab==='split'){
+    let ci=0,cp=0;const id=[],pd=[];
+    res.rows.forEach(r=>{ci+=r.interest;cp+=r.principal;id.push(Math.round(ci));pd.push(Math.round(cp));});
+    chartInst=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:'Cumulative interest',data:id,borderColor:'#B54708',borderWidth:2,pointRadius:0,fill:true,backgroundColor:'rgba(181,71,8,.07)',tension:.3},{label:'Cumulative principal',data:pd,borderColor:'#0D6E47',borderWidth:2,pointRadius:0,fill:true,backgroundColor:'rgba(13,110,71,.07)',tension:.3}]},options:cOpts(v=>fmtLs(v),true)});
+  }else{
+    chartInst=new Chart(ctx,{type:'bar',data:{labels:['Your plan','15yr normal','20yr normal'],datasets:[{label:'Total interest',data:[Math.round(res.totalInt),Math.round(int15),Math.round(int20)],backgroundColor:['#0F2D5E','#7ab3d4','#c9dce9'],borderRadius:8,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'₹'+(c.raw/100000).toFixed(2)+'L'}}},scales:{x:{grid:{display:false},ticks:{color:'#6B7280',font:{size:11,weight:'600'}}},y:{ticks:{callback:v=>fmtLs(v),color:'#6B7280',font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}}}}});
   }
-
-  chartInst=new Chart(ctx,{type:chartTab==='compare'?'bar':'line',data,options:opts});
-
-  // Progress bars
   const max=int20;
-  $('pb-yours').style.width=Math.round(res.totalInt/max*100)+'%';
-  $('pb-15').style.width=Math.round(int15/max*100)+'%';
-  $('pb-20').style.width='100%';
-  $('pv-yours').textContent=fmtLs(res.totalInt);
-  $('pv-15').textContent=fmtLs(int15);
-  $('pv-20').textContent=fmtLs(int20);
-
-  // Yearly table
-  const tbody=$('yearly-body'); tbody.innerHTML='';
-  let bal=P,yr=1;
-  while(bal>0&&yr<=n){
-    let yInt=0,yPrin=0;
-    const open=bal;
-    for(let m=0;m<12;m++){
-      if(bal<=0)break;
-      const interest=bal*rr;
-      const emi=calcEMI(P,rr,n*12);
-      const prin=Math.min(emi-interest,bal);
-      bal=Math.max(0,bal-prin);
-      yInt+=interest; yPrin+=prin;
-    }
+  $('pb-yours').style.width=Math.round(res.totalInt/max*100)+'%';$('pv-yours').textContent=fmtLs(res.totalInt);
+  $('pb-15').style.width=Math.round(int15/max*100)+'%';$('pv-15').textContent=fmtLs(int15);
+  $('pb-20').style.width='100%';$('pv-20').textContent=fmtLs(int20);
+  const tbody=$('yearly-body');tbody.innerHTML='';
+  let bal=P;
+  for(let yr=1;yr<=n;yr++){
+    let yi=0,yp=0;const open=bal;
+    for(let m=0;m<12;m++){if(bal<=0)break;const i=bal*rr,p=Math.min(calcEMI(P,rr,n*12)-i,bal);bal=Math.max(0,bal-p);yi+=i;yp+=p;}
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td>Year ${yr}</td><td style="color:var(--orange);">${fmtINR(Math.round(yInt))}</td><td style="color:var(--green);">${fmtINR(Math.round(yPrin))}</td><td style="font-weight:700;">${fmtINR(Math.round(bal))}</td>`;
+    tr.innerHTML=`<td>Year ${yr}</td><td style="color:var(--amber);font-weight:600;">${fmtI(Math.round(yi))}</td><td style="color:var(--green);font-weight:600;">${fmtI(Math.round(yp))}</td><td style="font-weight:700;">${fmtI(Math.round(bal))}</td>`;
     tbody.appendChild(tr);
-    yr++;
+    if(bal<=0)break;
   }
 }
-
-function cOpts(tickFmt,legend=false){
-  return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:legend,position:'top',labels:{font:{size:11},boxWidth:10,padding:10,color:'#6b7280'}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmtLs(ctx.raw)}}},scales:{x:{ticks:{maxRotation:45,autoSkip:true,maxTicksLimit:8,font:{size:10},color:'#6b7280',callback:(_,i)=>chartInst?chartInst.data.labels[i]||'':''},grid:{display:false}},y:{min:0,ticks:{callback:tickFmt,font:{size:10},color:'#6b7280',maxTicksLimit:5},grid:{color:'rgba(0,0,0,0.05)'}}}};
+function cOpts(tf,leg=false){
+  return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:leg,position:'top',labels:{font:{size:11,weight:'600'},boxWidth:10,padding:12,color:'#6B7280'}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtLs(c.raw)}}},scales:{x:{ticks:{maxRotation:45,autoSkip:true,maxTicksLimit:8,font:{size:10,weight:'600'},color:'#6B7280',callback:(_,i)=>chartInst?chartInst.data.labels[i]||'':''},grid:{display:false}},y:{min:0,ticks:{callback:tf,font:{size:10},color:'#6B7280',maxTicksLimit:5},grid:{color:'rgba(0,0,0,0.04)'}}}};
 }
 
-// ── Settings page ─────────────────────────────────────────
+// Settings
 function renderSettings(){
-  const P=S.principal, cur=S.rate, n=S.tenure;
-  const scenarios=[5.75,6.25,6.75,7.25,7.5,8.0,8.5,9.0];
-  const wrap=$('rate-scenarios'); wrap.innerHTML='';
-  scenarios.forEach(rate=>{
-    const r=rate/12/100, emi=calcEMI(P,r,n*12), totalInt=emi*n*12-P;
+  const P=S.principal,cur=S.rate,n=S.tenure;
+  const wrap=$('rate-scenarios');wrap.innerHTML='';
+  [5.75,6.25,6.75,7.25,7.5,8.0,8.5,9.0].forEach(rate=>{
+    const r=rate/12/100,emi=calcEMI(P,r,n*12),ti=emi*n*12-P;
     const isCur=Math.abs(rate-cur)<0.01;
-    const tag=isCur?'current':rate<cur?'better':'worse';
-    const tagLabel=isCur?'Current rate':rate<cur?'Lower ✓':'Higher ⚠';
-    const div=document.createElement('div'); div.className='scenario-row';
-    div.innerHTML=`<div class="scenario-rate">${rate}%</div><div class="scenario-info"><div class="s-emi">EMI ${fmtINR(Math.round(emi))}/mo</div><div class="s-int">Total interest: ${fmtLs(totalInt)}</div></div><div class="scenario-tag ${tag}">${tagLabel}</div>`;
-    wrap.appendChild(div);
+    const tag=isCur?'cur':rate<cur?'low':'high';
+    const tagTxt=isCur?'Current rate':rate<cur?'Lower ✓':'Higher ⚠';
+    const d=document.createElement('div');d.className='sc-row';
+    if(isCur)d.style.background='var(--navy-light)';
+    d.innerHTML=`<div class="sc-rate" style="${isCur?'color:var(--navy)':rate<cur?'color:var(--green)':'color:var(--amber)'}">${rate}%</div><div class="sc-info"><div class="sc-emi">${fmtI(Math.round(emi))}/mo</div><div class="sc-int">Total interest: ${fmtLs(ti)}</div></div><div class="sc-tag ${tag}">${tagTxt}</div>`;
+    wrap.appendChild(d);
   });
   updateWhatIf();
 }
 function updateWhatIf(){
-  const P=S.principal, n=S.tenure;
-  const wiRate=parseFloat($('wi-rate').value)||8.0;
-  const r=wiRate/12/100, emi=calcEMI(P,r,n*12), totalInt=emi*n*12-P;
-  const curEMI=calcEMI(P,S.rate/12/100,n*12);
-  const diff=emi-curEMI;
-  $('whatif-stats').innerHTML=`
-    <div class="stat-tile ${diff>0?'orange':'green'}"><div class="tile-label ${diff>0?'orange':'green'}">EMI at ${wiRate}%</div><div class="tile-val ${diff>0?'orange':'green'}">${fmtINR(Math.round(emi))}</div><div class="tile-sub">${diff>0?'+':''}${fmtINR(Math.round(diff))} vs current</div></div>
-    <div class="stat-tile"><div class="tile-label">Total interest</div><div class="tile-val">${fmtLs(totalInt)}</div><div class="tile-sub">over ${n} years</div></div>
+  const P=S.principal,n=S.tenure,wr=parseFloat($('wi-rate').value)||8;
+  const r=wr/12/100,emi=calcEMI(P,r,n*12),ti=emi*n*12-P;
+  const curEMI=calcEMI(P,S.rate/12/100,n*12),diff=emi-curEMI;
+  $('wi-tiles').innerHTML=`
+    <div class="tile ${diff>0?'amber':'green'}"><div class="tile-lbl">EMI at ${wr}%</div><div class="tile-val">${fmtI(Math.round(emi))}</div><div class="tile-sub">${diff>0?'+':''}${fmtI(Math.round(diff))} vs current</div></div>
+    <div class="tile gray"><div class="tile-lbl">Total Interest</div><div class="tile-val">${fmtLs(ti)}</div><div class="tile-sub">over ${n} years</div></div>
   `;
 }
 
-// ── Field listeners ───────────────────────────────────────
+// Field listeners
 ['p-principal','p-rate','p-tenure','p-start','m-months','m-start'].forEach(id=>{
-  $(id).addEventListener('input',()=>{ readUI(); renderAll(); scheduleSave(); });
+  $(id).addEventListener('input',()=>{readUI();renderAll();save();});
 });
 
-// ── PWA install ───────────────────────────────────────────
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault(); deferredPrompt=e;
-  if(!sessionStorage.getItem('installDismissed'))
-    $('install-banner').style.display='flex';
-});
-function installApp(){ if(!deferredPrompt)return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{deferredPrompt=null;dismissInstall();}); }
-function dismissInstall(){ $('install-banner').style.display='none'; sessionStorage.setItem('installDismissed','1'); }
+// PWA
+let dP=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dP=e;if(!sessionStorage.getItem('idm'))$('install-banner').style.display='flex';});
+function installApp(){if(!dP)return;dP.prompt();dP.userChoice.then(()=>{dP=null;dismissInstall();});}
+function dismissInstall(){$('install-banner').style.display='none';sessionStorage.setItem('idm','1');}
 window.addEventListener('appinstalled',dismissInstall);
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 initFirebase();
 </script>
